@@ -10,6 +10,7 @@ import {
   getRegions,
 } from "@/lib/data/catalog-service";
 import { isLocale } from "@/lib/i18n";
+import { adminErrorMessage as mapPlaceError } from "@/lib/admin-validation";
 
 type EditPlacePageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -277,17 +278,4 @@ function TextareaField({
       />
     </label>
   );
-}
-
-function mapPlaceError(code: string) {
-  switch (code) {
-    case "DATABASE_NOT_CONFIGURED":
-      return "DB ulanmagan.";
-    case "REGION_NOT_FOUND":
-      return "Ko'rsatilgan region topilmadi.";
-    case "PLACE_NOT_FOUND":
-      return "Joy topilmadi.";
-    default:
-      return "Kutilmagan xatolik yuz berdi.";
-  }
 }

@@ -6,6 +6,7 @@ import {
   places as staticPlaces,
   regions as staticRegions,
 } from "@/lib/data/catalog";
+import { assertSlug, validatePlaceInput, validateRegionInput } from "@/lib/admin-validation";
 import { prisma } from "@/lib/prisma";
 import { scorePlace, suggestCorrection } from "@/lib/search";
 
@@ -434,6 +435,9 @@ export async function createRegion(input: {
   focusRu: string;
   focusEn: string;
 }) {
+  assertSlug(input.slug);
+  validateRegionInput(input);
+
   if (!hasDatabaseConfig()) {
     throw new Error("DATABASE_NOT_CONFIGURED");
   }
@@ -581,6 +585,9 @@ export type CreatePlaceInput = {
 };
 
 export async function createPlace(input: CreatePlaceInput) {
+  assertSlug(input.slug);
+  validatePlaceInput(input);
+
   if (!hasDatabaseConfig()) {
     throw new Error("DATABASE_NOT_CONFIGURED");
   }
@@ -630,6 +637,8 @@ export async function createPlace(input: CreatePlaceInput) {
 export type UpdatePlaceInput = Omit<CreatePlaceInput, "slug">;
 
 export async function updatePlace(slug: string, input: UpdatePlaceInput) {
+  validatePlaceInput(input);
+
   if (!hasDatabaseConfig()) {
     throw new Error("DATABASE_NOT_CONFIGURED");
   }

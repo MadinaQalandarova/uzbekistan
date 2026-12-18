@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ADMIN_SESSION_COOKIE, canUseAdminAuth, readAdminSession } from "@/lib/auth";
 import { canManageCatalog, getAllPlacesAdmin } from "@/lib/data/catalog-service";
 import { isLocale } from "@/lib/i18n";
+import { adminErrorMessage as mapPlaceError } from "@/lib/admin-validation";
 
 type AdminPlacesPageProps = {
   params: Promise<{ locale: string }>;
@@ -210,21 +211,4 @@ export default async function AdminPlacesPage({
       </div>
     </section>
   );
-}
-
-function mapPlaceError(code: string) {
-  switch (code) {
-    case "DATABASE_NOT_CONFIGURED":
-      return "DB ulanmagan.";
-    case "REGION_NOT_FOUND":
-      return "Ko'rsatilgan region topilmadi.";
-    case "SLUG_ALREADY_EXISTS":
-      return "Bu slug allaqachon mavjud. Boshqa slug tanlang.";
-    case "PLACE_NOT_FOUND":
-      return "Joy topilmadi.";
-    case "PLACE_HAS_REVIEWS":
-      return "Bu joyda izohlar bor, o'chirish mumkin emas.";
-    default:
-      return "Kutilmagan xatolik yuz berdi.";
-  }
 }

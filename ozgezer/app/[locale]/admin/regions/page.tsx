@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ADMIN_SESSION_COOKIE, canUseAdminAuth, readAdminSession } from "@/lib/auth";
 import { canManageCatalog, getRegions } from "@/lib/data/catalog-service";
 import { isLocale } from "@/lib/i18n";
+import { adminErrorMessage as mapRegionError } from "@/lib/admin-validation";
 
 type AdminRegionsPageProps = {
   params: Promise<{ locale: string }>;
@@ -168,17 +169,4 @@ function Field({
       />
     </label>
   );
-}
-
-function mapRegionError(code: string) {
-  switch (code) {
-    case "DATABASE_NOT_CONFIGURED":
-      return "DB ulanmagan. Regionni saqlash uchun avval Prisma database sozlanishi kerak.";
-    case "REGION_HAS_PLACES":
-      return "Bu region ichida place yozuvlari bor, avval o'sha joylarni olib tashlash kerak.";
-    case "REGION_NOT_FOUND":
-      return "Region topilmadi.";
-    default:
-      return "Region management jarayonida xatolik yuz berdi.";
-  }
 }
