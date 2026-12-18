@@ -32,7 +32,11 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/uz${pathname}`, request.url));
   }
 
-  const res = NextResponse.next();
+  /* Root layout <html lang> ni serverda to'g'ri qo'yishi uchun tilni uzatamiz */
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-ozgezer-locale", pathname.split("/")[1]);
+
+  const res = NextResponse.next({ request: { headers: requestHeaders } });
   res.headers.set("X-Frame-Options", "SAMEORIGIN");
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

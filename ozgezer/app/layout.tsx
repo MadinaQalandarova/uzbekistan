@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import "pannellum/build/pannellum.css";
 import { SwRegistrar } from "@/components/sw-registrar";
@@ -48,13 +49,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+const LOCALES = ["uz", "ru", "en"];
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const requested = (await headers()).get("x-ozgezer-locale") ?? "";
+  const lang = LOCALES.includes(requested) ? requested : "uz";
+
   return (
-    <html lang="uz" className="h-full scroll-smooth antialiased" suppressHydrationWarning>
+    <html lang={lang} className="h-full scroll-smooth antialiased" suppressHydrationWarning>
       {/*
         Flash prevention: runs synchronously before first paint.
         Reads saved theme from localStorage (or OS preference) and
