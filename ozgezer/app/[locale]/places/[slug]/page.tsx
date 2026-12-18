@@ -30,6 +30,7 @@ import { getMessages, isLocale, locales } from "@/lib/i18n";
 import { PLACE_STORIES, PLACE_PANORAMAS, getPlaceGallery, getPlaceImage } from "@/lib/place-stories";
 import { USER_SESSION_COOKIE, readUserSession } from "@/lib/user-auth";
 import { VirtualTour } from "@/components/virtual-tour-loader";
+import { SITE_URL, localeAlternates } from "@/lib/seo";
 
 type PlaceDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -49,6 +50,7 @@ export async function generateMetadata({
   const desc = place.description[locale as "uz" | "ru" | "en"] ?? place.description.uz;
   const image = getPlaceImage(place);
   return {
+    alternates: localeAlternates(locale, `/places/${slug}`),
     title: name,
     description: desc,
     openGraph: {
@@ -132,8 +134,48 @@ export default async function PlaceDetailPage({ params, searchParams }: PlaceDet
       }[query.error] ?? t.errorUnknown
     : null;
 
+  /* Qidiruv tizimlari uchun tuzilgan ma'lumot (schema.org TouristAttraction) */
+  const lang = locale as "uz" | "ru" | "en";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TouristAttraction",
+    name: place.name[lang],
+    description: place.description[lang],
+    url: `${SITE_URL}/${locale}/places/${slug}`,
+    ...(galleryImages.length > 0
+      ? {
+          image: galleryImages.map((src) => (src.startsWith("/") ? `${SITE_URL}${src}` : src)),
+        }
+      : {}),
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: place.latitude,
+      longitude: place.longitude,
+    },
+    address: {
+      "@type": "PostalAddress",
+      addressRegion: place.regionName[lang],
+      addressCountry: "UZ",
+    },
+    ...(reviews.length > 0 && place.averageRating > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: place.averageRating.toFixed(1),
+            reviewCount: reviews.length,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <ViewTracker slug={slug} />
 
       {/* ── Top bar ── */}
