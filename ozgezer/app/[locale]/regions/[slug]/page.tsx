@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { getRegion, getRegions } from "@/lib/data/catalog-service";
 import { getMessages, isLocale, locales } from "@/lib/i18n";
+import { localeAlternates } from "@/lib/seo";
 
 type RegionDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: RegionDetailPageProps): Promi
   const name = region.name[locale as "uz" | "ru" | "en"] ?? region.name.uz;
   const desc = region.summary[locale as "uz" | "ru" | "en"] ?? region.summary.uz;
   return {
+    alternates: localeAlternates(locale, `/regions/${slug}`),
     title: name,
     description: desc,
     openGraph: { title: name, description: desc, type: "article" },

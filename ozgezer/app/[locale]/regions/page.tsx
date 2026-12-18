@@ -5,6 +5,7 @@ import { MapPin, ArrowRight } from "lucide-react";
 
 import { getRegions } from "@/lib/data/catalog-service";
 import { getMessages, isLocale } from "@/lib/i18n";
+import { localeAlternates } from "@/lib/seo";
 
 type RegionsPageProps = {
   params: Promise<{ locale: string }>;
@@ -17,16 +18,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const titles: Record<string, string> = {
-    uz: "Viloyatlar | O'zGezer",
-    ru: "Регионы | O'zGezer",
-    en: "Regions | O'zGezer",
+    uz: "Viloyatlar",
+    ru: "Регионы",
+    en: "Regions",
   };
   const descs: Record<string, string> = {
     uz: "O'zbekistonning barcha viloyatlari va eng yaxshi sayohat yo'nalishlari.",
     ru: "Все регионы Узбекистана и лучшие туристические направления.",
     en: "All regions of Uzbekistan and the best travel destinations.",
   };
-  return { title: titles[locale] ?? titles.uz, description: descs[locale] ?? descs.uz };
+  return {
+    alternates: localeAlternates(locale, "/regions"),
+    title: titles[locale] ?? titles.uz,
+    description: descs[locale] ?? descs.uz,
+  };
 }
 
 export default async function RegionsPage({ params }: RegionsPageProps) {

@@ -18,6 +18,7 @@ import {
 } from "@/lib/data/catalog-service";
 import { getMessages, isLocale, type Locale } from "@/lib/i18n";
 import { getPlaceImage } from "@/lib/place-stories";
+import { localeAlternates } from "@/lib/seo";
 
 type DashboardPageProps = { params: Promise<{ locale: string }> };
 
@@ -39,6 +40,7 @@ export async function generateMetadata({
   };
 
   return {
+    alternates: localeAlternates(locale, "/dashboard"),
     title: titles[locale as Locale],
     description: descs[locale as Locale],
   };

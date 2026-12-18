@@ -13,6 +13,7 @@ import {
   type PlaceFilters,
 } from "@/lib/data/catalog-service";
 import { getMessages, isLocale } from "@/lib/i18n";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -21,11 +22,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const titles: Record<string, string> = {
-    uz: "Joylarni izlash | O'zGezer",
-    ru: "Поиск мест | O'zGezer",
-    en: "Explore Places | O'zGezer",
+    uz: "Joylarni izlash",
+    ru: "Поиск мест",
+    en: "Explore Places",
   };
-  return { title: titles[locale] ?? titles.uz };
+  return {
+    alternates: localeAlternates(locale, "/explore"),
+    title: titles[locale] ?? titles.uz,
+  };
 }
 
 type ExplorePageProps = {

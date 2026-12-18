@@ -23,6 +23,7 @@ import { PlaceCard } from "@/components/place-card";
 import { GradientSearch } from "@/components/gradient-search";
 import { getCategories, getPlaces, getRegions } from "@/lib/data/catalog-service";
 import { getMessages, isLocale, type Locale } from "@/lib/i18n";
+import { localeAlternates } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -43,6 +44,7 @@ export async function generateMetadata({
     en: "Discover Registan, Chimgan, Ichon-Qala and more iconic spots. The best travel destinations across Uzbekistan.",
   };
   return {
+    alternates: localeAlternates(locale, ""),
     title: titles[lang],
     description: descs[lang],
     openGraph: {

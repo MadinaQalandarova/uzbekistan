@@ -5,6 +5,7 @@ import { MapPin } from "lucide-react";
 import { getPlaces } from "@/lib/data/catalog-service";
 import { isLocale, type Locale } from "@/lib/i18n";
 import { PlacesMapWrapper } from "@/components/places-map-wrapper";
+import { localeAlternates } from "@/lib/seo";
 
 type MapPageProps = { params: Promise<{ locale: string }> };
 
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: MapPageProps): Promise<Metada
     en: "View all travel spots on the map — tap a marker for details.",
   };
   return {
+    alternates: localeAlternates(locale, "/map"),
     title: titles[locale as Locale],
     description: descs[locale as Locale],
   };
