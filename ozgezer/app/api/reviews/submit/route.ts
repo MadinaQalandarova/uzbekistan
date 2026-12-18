@@ -81,7 +81,8 @@ export async function POST(request: Request) {
     });
 
     return redirect(`/${locale}/places/${placeSlug}?reviewed=1`);
-  } catch {
+  } catch (error) {
+    console.error("[api] reviews/submit error:", error);
     return redirect(`/${locale}/places/${placeSlug}?error=UNKNOWN`);
   }
 }

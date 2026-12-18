@@ -20,7 +20,9 @@ export async function POST(request: Request) {
     await deleteRegion(slug);
     return NextResponse.redirect(new URL(`/${locale}/admin/regions?deleted=1`, request.url));
   } catch (error) {
-    const code = error instanceof Error ? error.message : "UNKNOWN";
+    console.error("[api] admin/regions/delete error:", error);
+    const code =
+      error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : "UNKNOWN";
     return NextResponse.redirect(
       new URL(`/${locale}/admin/regions?error=${code}`, request.url),
     );

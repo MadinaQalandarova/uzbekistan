@@ -31,6 +31,14 @@ function hasDatabaseConfig() {
   return Boolean(process.env.DATABASE_URL);
 }
 
+/**
+ * DB xatolarini jim yutib yubormaslik uchun: statik fallback ishlatilsa ham
+ * xato Vercel loglarida ko'rinadi, shunda Supabase muammosi sezilmay qolmaydi.
+ */
+function logDbError(scope: string, error: unknown) {
+  console.error(`[catalog] ${scope} failed, falling back:`, error);
+}
+
 export function canManageCatalog() {
   return hasDatabaseConfig();
 }
@@ -59,7 +67,8 @@ async function _getCategories(): Promise<CategoryRecord[]> {
         stat: fallback?.stat ?? "0",
       };
     });
-  } catch {
+  } catch (error) {
+    logDbError("getCategories", error);
     return staticCategories;
   }
 }
@@ -125,7 +134,8 @@ async function _getRegions(): Promise<RegionRecord[]> {
         highlights: fallback?.highlights ?? [],
       };
     });
-  } catch {
+  } catch (error) {
+    logDbError("getRegions", error);
     return staticRegions;
   }
 }
@@ -211,7 +221,8 @@ async function _getPlaces(filters: PlaceFilters = {}): Promise<PlaceRecord[]> {
     if (!hasQuery) return mapped;
 
     return rankPlaces(mapped, filters.q!);
-  } catch {
+  } catch (error) {
+    logDbError("getPlaces", error);
     const filtered = staticPlaces.filter((place) => filterPlace(place, filters));
     return hasQuery ? rankPlaces(filtered, filters.q!) : filtered;
   }
@@ -339,7 +350,8 @@ async function _getDashboardData(): Promise<DashboardData> {
           reviewCount: row.reviewCount,
         });
       }
-    } catch {
+    } catch (error) {
+      logDbError("getDashboardData", error);
       /* Baza javob bermasa — taxminiy ko'rsatkichlar bilan davom etamiz */
     }
   }
@@ -524,7 +536,8 @@ export async function getAllPlacesAdmin(): Promise<AdminPlaceRecord[]> {
       reviewCount: place.reviewCount,
       viewCount: place.viewCount,
     }));
-  } catch {
+  } catch (error) {
+    logDbError("getAllPlacesAdmin", error);
     return [];
   }
 }
@@ -738,7 +751,8 @@ export async function getUserPlaceReview(
       rating: review.rating,
       createdAt: review.createdAt.toISOString(),
     };
-  } catch {
+  } catch (error) {
+    logDbError("getUserPlaceReview", error);
     return null;
   }
 }
@@ -768,7 +782,8 @@ export async function getPlaceReviews(placeSlug: string): Promise<ReviewRecord[]
       userName: r.user.name,
       createdAt: r.createdAt.toISOString(),
     }));
-  } catch {
+  } catch (error) {
+    logDbError("getPlaceReviews", error);
     return [];
   }
 }
@@ -816,7 +831,8 @@ export async function getUserSavedPlaces(userId: string): Promise<PlaceRecord[]>
       workingHours: place.workingHours ?? "",
       averageRating: Number(place.averageRating ?? 0),
     }));
-  } catch {
+  } catch (error) {
+    logDbError("getUserSavedPlaces", error);
     return [];
   }
 }
@@ -836,7 +852,8 @@ export async function isPlaceSavedByUser(
       where: { userId_placeId: { userId, placeId: place.id } },
     });
     return !!saved;
-  } catch {
+  } catch (error) {
+    logDbError("isPlaceSavedByUser", error);
     return false;
   }
 }
@@ -879,7 +896,8 @@ export async function getPendingReviews(): Promise<AdminReviewRecord[]> {
       placeSlug: r.place.slug,
       createdAt: r.createdAt.toISOString(),
     }));
-  } catch {
+  } catch (error) {
+    logDbError("getPendingReviews", error);
     return [];
   }
 }

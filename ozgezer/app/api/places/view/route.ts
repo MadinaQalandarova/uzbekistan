@@ -22,7 +22,8 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (error) {
+    console.error("[api] places/view error:", error);
     return NextResponse.json({ ok: false });
   }
 }

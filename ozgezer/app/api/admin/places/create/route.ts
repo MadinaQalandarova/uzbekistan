@@ -47,7 +47,9 @@ export async function POST(request: Request) {
 
     return NextResponse.redirect(new URL(`/${locale}/admin/places?created=1`, request.url));
   } catch (error) {
-    const code = error instanceof Error ? error.message : "UNKNOWN";
+    console.error("[api] admin/places/create error:", error);
+    const code =
+      error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : "UNKNOWN";
     return NextResponse.redirect(
       new URL(`/${locale}/admin/places/new?error=${code}`, request.url),
     );

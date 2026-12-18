@@ -60,7 +60,8 @@ export async function POST(request: Request) {
     }
 
     return redirect(back);
-  } catch {
+  } catch (error) {
+    console.error("[api] places/save error:", error);
     back.searchParams.set("error", "UNKNOWN");
     return redirect(back);
   }

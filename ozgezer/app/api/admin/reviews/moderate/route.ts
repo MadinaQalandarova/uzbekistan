@@ -24,7 +24,9 @@ export async function POST(request: Request) {
       new URL(`/${locale}/admin/reviews?${action === "APPROVED" ? "approved=1" : "rejected=1"}`, request.url),
     );
   } catch (error) {
-    const code = error instanceof Error ? error.message : "UNKNOWN";
+    console.error("[api] admin/reviews/moderate error:", error);
+    const code =
+      error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : "UNKNOWN";
     return NextResponse.redirect(
       new URL(`/${locale}/admin/reviews?error=${code}`, request.url),
     );
