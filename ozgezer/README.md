@@ -33,7 +33,7 @@ cd ozgezer
 npm install
 cp ../.env.example .env.local  # DATABASE_URL, DIRECT_URL, ADMIN_*, USER_SECRET
 npx prisma generate
-npx prisma migrate dev      # yoki prisma db push
+npx prisma migrate deploy   # migratsiyalarni qo'llash
 npm run prisma:seed         # 29 joy + 13 hudud + 6 kategoriya
 npm run dev                 # http://localhost:3000
 ```
@@ -46,6 +46,26 @@ npm run dev                 # http://localhost:3000
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_SECRET` | Admin kirish |
 | `USER_SECRET` | User sessiyalar uchun alohida kalit (bo'lmasa dev'da ADMIN_SECRET ishlatiladi; production'da majburiy) |
 | `NEXT_PUBLIC_SITE_URL` | Deployment URL (metadataBase uchun) |
+
+## Ma'lumotlar bazasi migratsiyalari
+
+Sxema endi `prisma/migrations/` orqali boshqariladi (`db push` o'rniga).
+
+**Mavjud baza (Supabase production) uchun — bir marta:** jadvallar allaqachon bor, shuning uchun boshlang'ich migratsiya "qo'llangan" deb belgilanadi, hech narsa o'zgarmaydi:
+
+```bash
+npm run prisma:baseline        # prisma migrate resolve --applied 0_init
+```
+
+**Keyingi o'zgarishlar:**
+
+```bash
+# schema.prisma ni o'zgartiring, so'ng:
+npm run prisma:migrate -- --name <o'zgarish-nomi>   # lokal/dev bazada yangi migratsiya
+npm run prisma:migrate:deploy                       # production bazaga qo'llash
+```
+
+Yangi bo'sh baza uchun `npm run prisma:migrate:deploy` hamma jadvallarni yaratadi.
 
 ## Endpoint urlari (rate-limited)
 
