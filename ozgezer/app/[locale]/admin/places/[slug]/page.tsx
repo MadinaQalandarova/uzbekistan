@@ -7,14 +7,23 @@ import {
   canManageCatalog,
   getAllPlacesAdmin,
   getCategories,
+  getPlacePhotosAdmin,
   getRegions,
 } from "@/lib/data/catalog-service";
+import { PLACE_IMAGES } from "@/lib/place-stories";
+import { canUploadPhotos } from "@/lib/storage";
 import { isLocale } from "@/lib/i18n";
 import { adminErrorMessage as mapPlaceError } from "@/lib/admin-validation";
 
 type EditPlacePageProps = {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ error?: string; updated?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    updated?: string;
+    photoAdded?: string;
+    photoDeleted?: string;
+    photoUpdated?: string;
+  }>;
 };
 
 export default async function EditPlacePage({ params, searchParams }: EditPlacePageProps) {
@@ -37,11 +46,14 @@ export default async function EditPlacePage({ params, searchParams }: EditPlaceP
   }
 
   const canManage = canManageCatalog();
-  const [allPlaces, regions, categories] = await Promise.all([
+  const [allPlaces, regions, categories, photos] = await Promise.all([
     getAllPlacesAdmin(),
     getRegions(),
     getCategories(),
+    getPlacePhotosAdmin(slug),
   ]);
+  const uploadEnabled = canUploadPhotos();
+  const staticCover = PLACE_IMAGES[slug];
 
   const place = allPlaces.find((p) => p.slug === slug);
 
@@ -226,6 +238,130 @@ export default async function EditPlacePage({ params, searchParams }: EditPlaceP
           </Link>
         </div>
       </form>
+
+      <section id="photos" className="section-card mt-8 rounded-[1.75rem] p-6">
+        <h2 className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold-text)]">
+          Rasmlar
+        </h2>
+        <p className="mt-2 text-sm text-[var(--color-ink)]/60">
+          Birinchi rasm muqova bo&apos;ladi. Bu yerda rasm bo&apos;lmasa, saytda statik rasm
+          {staticCover ? ` (${staticCover})` : " (yo'q)"} ko&apos;rsatiladi.
+        </p>
+
+        {query.photoAdded || query.photoDeleted || query.photoUpdated ? (
+          <div className="mt-4 rounded-[1.25rem] border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+            Rasmlar yangilandi.
+          </div>
+        ) : null}
+
+        {photos.length > 0 ? (
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {photos.map((photo, index) => (
+              <li
+                key={photo.id}
+                className="overflow-hidden rounded-[1.25rem] border border-[var(--color-ink)]/10"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photo.url}
+                  alt={photo.altText || place.name.uz}
+                  className="h-40 w-full object-cover"
+                  loading="lazy"
+                />
+                <div className="flex items-center justify-between gap-2 p-3 text-xs">
+                  <span className="font-semibold text-[var(--color-ink)]/70">
+                    {index === 0 ? "Muqova" : `#${index + 1}`}
+                  </span>
+                  <div className="flex gap-2">
+                    {index > 0 ? (
+                      <form action="/api/admin/photos/cover" method="post">
+                        <input type="hidden" name="locale" value={locale} />
+                        <input type="hidden" name="slug" value={place.slug} />
+                        <input type="hidden" name="photoId" value={photo.id} />
+                        <button className="rounded-full border border-[var(--color-ink)]/10 px-3 py-1 font-semibold hover:border-[var(--color-sky)]">
+                          Muqova qilish
+                        </button>
+                      </form>
+                    ) : null}
+                    <form action="/api/admin/photos/delete" method="post">
+                      <input type="hidden" name="locale" value={locale} />
+                      <input type="hidden" name="slug" value={place.slug} />
+                      <input type="hidden" name="photoId" value={photo.id} />
+                      <button className="rounded-full border border-red-200 px-3 py-1 font-semibold text-red-600 hover:bg-red-50">
+                        O&apos;chirish
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-4 text-sm text-[var(--color-ink)]/50">Hozircha rasm qo&apos;shilmagan.</p>
+        )}
+
+        <form
+          action="/api/admin/photos/add"
+          method="post"
+          encType="multipart/form-data"
+          className="mt-6 grid gap-4 md:grid-cols-2"
+        >
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="slug" value={place.slug} />
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-[var(--color-ink)]">
+              Fayl yuklash (JPG/PNG/WEBP/AVIF, 4 MB gacha)
+            </span>
+            <input
+              type="file"
+              name="file"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              disabled={!uploadEnabled}
+              className="block w-full text-sm"
+            />
+            {!uploadEnabled ? (
+              <span className="mt-1 block text-xs text-[var(--color-ink)]/50">
+                Yuklash uchun SUPABASE_URL va SUPABASE_SERVICE_ROLE_KEY sozlanishi kerak.
+              </span>
+            ) : null}
+          </label>
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-[var(--color-ink)]">
+              yoki rasm manzili
+            </span>
+            <input
+              type="text"
+              name="url"
+              placeholder="https://... yoki /places/registan.jpg"
+              className="h-12 w-full rounded-[1rem] border border-[var(--color-ink)]/10 bg-[var(--color-mist)] px-4 outline-none focus:border-[var(--color-sky)]"
+            />
+          </label>
+
+          <label className="block md:col-span-2">
+            <span className="mb-2 block text-sm font-semibold text-[var(--color-ink)]">
+              Tavsif (alt matn, ixtiyoriy)
+            </span>
+            <input
+              type="text"
+              name="altText"
+              maxLength={200}
+              className="h-12 w-full rounded-[1rem] border border-[var(--color-ink)]/10 bg-[var(--color-mist)] px-4 outline-none focus:border-[var(--color-sky)]"
+            />
+          </label>
+
+          <div className="md:col-span-2">
+            <button
+              type="submit"
+              disabled={!canManage}
+              className="h-12 rounded-full bg-[var(--color-sky)] px-6 text-sm font-semibold text-[var(--color-on-accent)] shadow-sm shadow-[var(--color-sky)]/20 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Rasm qo&apos;shish
+            </button>
+          </div>
+        </form>
+      </section>
     </section>
   );
 }

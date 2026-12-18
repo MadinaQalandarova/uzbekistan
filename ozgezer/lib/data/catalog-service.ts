@@ -986,3 +986,81 @@ export function getQueryCorrection(
 
   return suggestCorrection(labels, query);
 }
+
+// ─── Joy rasmlari (admin) ─────────────────────────────────────────────────────
+
+export type AdminPhotoRecord = {
+  id: string;
+  url: string;
+  altText: string;
+  sortOrder: number;
+};
+
+export async function getPlacePhotosAdmin(slug: string): Promise<AdminPhotoRecord[]> {
+  if (!hasDatabaseConfig()) return [];
+
+  try {
+    const photos = await prisma.photo.findMany({
+      where: { place: { slug } },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    });
+    return photos.map((photo) => ({
+      id: photo.id,
+      url: photo.url,
+      altText: photo.altText ?? "",
+      sortOrder: photo.sortOrder,
+    }));
+  } catch (error) {
+    logDbError("getPlacePhotosAdmin", error);
+    return [];
+  }
+}
+
+export async function addPlacePhoto(slug: string, url: string, altText: string) {
+  if (!hasDatabaseConfig()) throw new Error("DATABASE_NOT_CONFIGURED");
+
+  const place = await prisma.place.findUnique({ where: { slug }, select: { id: true } });
+  if (!place) throw new Error("PLACE_NOT_FOUND");
+
+  const last = await prisma.photo.aggregate({
+    where: { placeId: place.id },
+    _max: { sortOrder: true },
+  });
+
+  return prisma.photo.create({
+    data: {
+      placeId: place.id,
+      url,
+      altText: altText || null,
+      sortOrder: (last._max.sortOrder ?? -1) + 1,
+    },
+  });
+}
+
+/* Rasmni birinchi (muqova) qilib qo'yish */
+export async function makePlacePhotoCover(photoId: string) {
+  if (!hasDatabaseConfig()) throw new Error("DATABASE_NOT_CONFIGURED");
+
+  const photo = await prisma.photo.findUnique({ where: { id: photoId } });
+  if (!photo) throw new Error("PHOTO_NOT_FOUND");
+
+  const first = await prisma.photo.aggregate({
+    where: { placeId: photo.placeId },
+    _min: { sortOrder: true },
+  });
+
+  await prisma.photo.update({
+    where: { id: photoId },
+    data: { sortOrder: (first._min.sortOrder ?? 0) - 1 },
+  });
+}
+
+export async function deletePlacePhoto(photoId: string): Promise<string> {
+  if (!hasDatabaseConfig()) throw new Error("DATABASE_NOT_CONFIGURED");
+
+  const photo = await prisma.photo.findUnique({ where: { id: photoId } });
+  if (!photo) throw new Error("PHOTO_NOT_FOUND");
+
+  await prisma.photo.delete({ where: { id: photoId } });
+  return photo.url;
+}

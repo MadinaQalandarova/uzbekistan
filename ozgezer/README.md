@@ -46,6 +46,8 @@ npm run dev                 # http://localhost:3000
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_SECRET` | Admin kirish |
 | `USER_SECRET` | User sessiyalar uchun alohida kalit (bo'lmasa dev'da ADMIN_SECRET ishlatiladi; production'da majburiy) |
 | `NEXT_PUBLIC_SITE_URL` | Deployment URL (metadataBase uchun) |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Admin paneldan rasm yuklash (Supabase Storage). Service key faqat serverda turadi |
+| `SUPABASE_STORAGE_BUCKET` | Ixtiyoriy, standart `place-photos` (Supabase'da **public** bucket sifatida yarating) |
 
 ## Ma'lumotlar bazasi migratsiyalari
 
@@ -94,5 +96,5 @@ Demo uchun `public/panoramas/demo-savitskiy-hall.png` qo'yilgan — real suratla
 ## Hissa qo'shish
 
 1. `.env.local` da zarur o'zgaruvchilarni o'rnating
-2. Yangi joy qo'shish: `data/seed-places.json` ga yozing, `public/places/<slug>.jpg` rasm qo'shing, `lib/place-stories.ts` da `PLACE_IMAGES` ni yangilang
+2. Yangi joy qo'shish: admin panel → Joylar → Yangi joy. Rasmlarni joyni tahrirlash sahifasidagi **Rasmlar** bo'limidan yuklang (fayl yoki URL). Statik `PLACE_IMAGES` faqat zaxira sifatida ishlatiladi
 3. `npm run build` va `npm run lint` bilan tekshiring, so'ng commit qiling
