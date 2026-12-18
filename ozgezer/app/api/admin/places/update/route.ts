@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { ADMIN_SESSION_COOKIE, readAdminSession } from "@/lib/auth";
-import { updatePlace } from "@/lib/data/catalog-service";
+import { updatePlace, invalidateCatalog } from "@/lib/data/catalog-service";
 import { normalizeLocale } from "@/lib/i18n";
 
 export async function POST(request: Request) {
@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       howToGetEn: String(formData.get("howToGetEn") ?? "").trim(),
     });
 
+    invalidateCatalog();
     return NextResponse.redirect(
       new URL(`/${locale}/admin/places/${slug}?updated=1`, request.url),
     );

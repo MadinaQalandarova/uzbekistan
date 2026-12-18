@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { ADMIN_SESSION_COOKIE, readAdminSession } from "@/lib/auth";
-import { createRegion } from "@/lib/data/catalog-service";
+import { createRegion, invalidateCatalog } from "@/lib/data/catalog-service";
 import { normalizeLocale } from "@/lib/i18n";
 
 export async function POST(request: Request) {
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
       focusEn: String(formData.get("focusEn") ?? "").trim(),
     });
 
+    invalidateCatalog();
     return NextResponse.redirect(new URL(`/${locale}/admin/regions?created=1`, request.url));
   } catch (error) {
     console.error("[api] admin/regions/create error:", error);

@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { ADMIN_SESSION_COOKIE, readAdminSession } from "@/lib/auth";
-import { moderateReview } from "@/lib/data/catalog-service";
+import { moderateReview, invalidateCatalog } from "@/lib/data/catalog-service";
 import { normalizeLocale } from "@/lib/i18n";
 
 export async function POST(request: Request) {
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
 
   try {
     await moderateReview(reviewId, action);
+    invalidateCatalog();
     return NextResponse.redirect(
       new URL(`/${locale}/admin/reviews?${action === "APPROVED" ? "approved=1" : "rejected=1"}`, request.url),
     );

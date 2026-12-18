@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 
 import type { CategoryRecord, PlaceRecord, RegionRecord } from "@/lib/data/catalog";
 import {
@@ -26,6 +26,13 @@ export type PlaceFilters = {
   region?: string;
   category?: string;
 };
+
+/* Katalog keshlari shu teg bilan belgilanadi — admin o'zgarishidan keyin darhol yangilanadi */
+const CATALOG_CACHE_TAG = "catalog";
+
+export function invalidateCatalog() {
+  revalidateTag(CATALOG_CACHE_TAG, { expire: 0 });
+}
 
 function hasDatabaseConfig() {
   return Boolean(process.env.DATABASE_URL);
@@ -75,6 +82,7 @@ async function _getCategories(): Promise<CategoryRecord[]> {
 
 export const getCategories = unstable_cache(_getCategories, ["catalog-categories"], {
   revalidate: 60,
+  tags: [CATALOG_CACHE_TAG],
 });
 
 async function _getRegions(): Promise<RegionRecord[]> {
@@ -142,6 +150,7 @@ async function _getRegions(): Promise<RegionRecord[]> {
 
 export const getRegions = unstable_cache(_getRegions, ["catalog-regions"], {
   revalidate: 60,
+  tags: [CATALOG_CACHE_TAG],
 });
 
 export async function getRegion(slug: string): Promise<RegionRecord | null> {
@@ -259,7 +268,7 @@ function rankPlaces(places: PlaceRecord[], query: string): PlaceRecord[] {
 export const getPlaces = unstable_cache(
   _getPlaces,
   ["catalog-places-all"],
-  { revalidate: 30 },
+  { revalidate: 30, tags: [CATALOG_CACHE_TAG] },
 );
 
 /* Filtrlangan so'rovlar uchun — cache'siz, har doim yangi */
@@ -410,7 +419,7 @@ async function _getDashboardData(): Promise<DashboardData> {
 export const getDashboardData = unstable_cache(
   _getDashboardData,
   ["catalog-dashboard"],
-  { revalidate: 30 },
+  { revalidate: 30, tags: [CATALOG_CACHE_TAG] },
 );
 
 export async function createRegion(input: {
@@ -916,21 +925,20 @@ export async function moderateReview(reviewId: string, action: "APPROVED" | "REJ
     select: { placeId: true },
   });
 
-  // Tasdiqlangandan keyin place reytingini yangilaymiz
-  if (action === "APPROVED") {
-    const stats = await prisma.review.aggregate({
-      where: { placeId: review.placeId, status: "APPROVED" },
-      _avg: { rating: true },
-      _count: { id: true },
-    });
-    await prisma.place.update({
-      where: { id: review.placeId },
-      data: {
-        averageRating: stats._avg.rating ?? 0,
-        reviewCount: stats._count.id,
-      },
-    });
-  }
+  /* Har qanday moderatsiyadan keyin reytingni qayta hisoblaymiz —
+     ilgari tasdiqlangan izoh rad etilsa ham o'rtacha baho to'g'rilanadi */
+  const stats = await prisma.review.aggregate({
+    where: { placeId: review.placeId, status: "APPROVED" },
+    _avg: { rating: true },
+    _count: { id: true },
+  });
+  await prisma.place.update({
+    where: { id: review.placeId },
+    data: {
+      averageRating: stats._avg.rating ?? 0,
+      reviewCount: stats._count.id,
+    },
+  });
 }
 
 function filterPlace(place: PlaceRecord, filters: PlaceFilters) {
