@@ -3,7 +3,7 @@ import { Star } from "lucide-react";
 
 import type { PlaceRecord } from "@/lib/data/catalog";
 import type { Locale } from "@/lib/i18n";
-import { PLACE_IMAGES, PLACE_STORIES } from "@/lib/place-stories";
+import { PLACE_STORIES, getPlaceImage } from "@/lib/place-stories";
 
 type PlaceCardProps = {
   locale: Locale;
@@ -12,7 +12,7 @@ type PlaceCardProps = {
 };
 
 export function PlaceCard({ locale, place, ctaLabel }: PlaceCardProps) {
-  const imageUrl = PLACE_IMAGES[place.slug];
+  const imageUrl = getPlaceImage(place);
   const story = PLACE_STORIES[place.slug];
   const quote = story?.quote[locale] ?? null;
 

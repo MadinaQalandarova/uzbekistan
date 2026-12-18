@@ -183,6 +183,10 @@ async function _getPlaces(filters: PlaceFilters = {}): Promise<PlaceRecord[]> {
             category: true,
           },
         },
+        photos: {
+          select: { url: true },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        },
       },
       orderBy: [{ averageRating: "desc" }, { nameUz: "asc" }],
     });
@@ -216,6 +220,7 @@ async function _getPlaces(filters: PlaceFilters = {}): Promise<PlaceRecord[]> {
       price: place.price ?? "",
       workingHours: place.workingHours ?? "",
       averageRating: Number(place.averageRating ?? 0),
+      photos: place.photos.map((photo) => photo.url),
     }));
 
     if (!hasQuery) return mapped;

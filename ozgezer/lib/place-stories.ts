@@ -699,3 +699,17 @@ export const PLACE_STORIES: Record<string, PlaceStory> = {
     ],
   },
 };
+
+/* ── Rasm tanlash: avval admin qo'shgan (DB) rasmlar, bo'lmasa statik ro'yxat ── */
+
+type PlaceImageSource = { slug: string; photos?: string[] };
+
+export function getPlaceImage(place: PlaceImageSource): string | null {
+  return place.photos?.[0] ?? PLACE_IMAGES[place.slug] ?? null;
+}
+
+export function getPlaceGallery(place: PlaceImageSource): string[] {
+  if (place.photos && place.photos.length > 0) return place.photos;
+  const cover = PLACE_IMAGES[place.slug];
+  return PLACE_GALLERIES[place.slug] ?? (cover ? [cover] : []);
+}

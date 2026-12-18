@@ -41,6 +41,8 @@ export type PlaceRecord = {
   price: string;
   workingHours: string;
   averageRating: number;
+  /* Admin paneldan qo'shilgan rasmlar (DB Photo jadvali), tartib bo'yicha */
+  photos?: string[];
 };
 
 export const categories: CategoryRecord[] = categorySeed.map((category) => ({

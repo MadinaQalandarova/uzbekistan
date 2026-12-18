@@ -27,7 +27,7 @@ import {
   isPlaceSavedByUser,
 } from "@/lib/data/catalog-service";
 import { getMessages, isLocale, locales } from "@/lib/i18n";
-import { PLACE_IMAGES, PLACE_GALLERIES, PLACE_STORIES, PLACE_PANORAMAS } from "@/lib/place-stories";
+import { PLACE_STORIES, PLACE_PANORAMAS, getPlaceGallery, getPlaceImage } from "@/lib/place-stories";
 import { USER_SESSION_COOKIE, readUserSession } from "@/lib/user-auth";
 import { VirtualTour } from "@/components/virtual-tour-loader";
 
@@ -43,12 +43,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const { getPlace } = await import("@/lib/data/catalog-service");
-  const { PLACE_IMAGES } = await import("@/lib/place-stories");
   const place = await getPlace(slug);
   if (!place) return {};
   const name = place.name[locale as "uz" | "ru" | "en"] ?? place.name.uz;
   const desc = place.description[locale as "uz" | "ru" | "en"] ?? place.description.uz;
-  const image = PLACE_IMAGES[slug] ?? null;
+  const image = getPlaceImage(place);
   return {
     title: name,
     description: desc,
@@ -91,8 +90,7 @@ export default async function PlaceDetailPage({ params, searchParams }: PlaceDet
   const recommendPct = reviews.length > 0 ? Math.round((recommendCount / reviews.length) * 100) : null;
 
   const story = PLACE_STORIES[slug] ?? null;
-  const imageUrl = PLACE_IMAGES[slug] ?? null;
-  const galleryImages = PLACE_GALLERIES[slug] ?? (imageUrl ? [imageUrl] : []);
+  const galleryImages = getPlaceGallery(place);
   const panoramas = (PLACE_PANORAMAS[slug] ?? []).map((p) => ({
     src: p.src,
     title: p.label[locale as "uz" | "ru" | "en"] ?? p.label.uz,

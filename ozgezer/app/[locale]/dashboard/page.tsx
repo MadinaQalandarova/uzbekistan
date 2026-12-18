@@ -17,7 +17,7 @@ import {
   type DashboardPlace,
 } from "@/lib/data/catalog-service";
 import { getMessages, isLocale, type Locale } from "@/lib/i18n";
-import { PLACE_IMAGES } from "@/lib/place-stories";
+import { getPlaceImage } from "@/lib/place-stories";
 
 type DashboardPageProps = { params: Promise<{ locale: string }> };
 
@@ -75,7 +75,7 @@ function RankedPlaces({
   return (
     <ol className="mt-4 space-y-2.5">
       {places.map((place, index) => {
-        const imageUrl = PLACE_IMAGES[place.slug];
+        const imageUrl = getPlaceImage(place);
         const value = mode === "views" ? place.viewCount : place.reviewCount;
         const label = mode === "views" ? viewsLabel : reviewsLabel;
 

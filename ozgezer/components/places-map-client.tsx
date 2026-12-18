@@ -6,7 +6,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { Star, X, Clock, Banknote, ArrowRight, MapPin, Navigation } from "lucide-react";
-import { PLACE_IMAGES } from "@/lib/place-stories";
+import { getPlaceImage } from "@/lib/place-stories";
 import type { PlaceRecord } from "@/lib/data/catalog";
 import type { Locale } from "@/lib/i18n";
 
@@ -91,7 +91,7 @@ export default function PlacesMapClient({ places, locale }: Props) {
     setSelected((prev) => (prev?.slug === place.slug ? null : place));
   }, []);
 
-  const imageUrl = selected ? PLACE_IMAGES[selected.slug] ?? null : null;
+  const imageUrl = selected ? getPlaceImage(selected) : null;
 
   const labels: Record<Locale, { all: string; view: string; close: string; yandex: string }> = {
     uz: { all: "Barchasi", view: "Ko'rish", close: "Yopish", yandex: "Yandex'da ochish" },
