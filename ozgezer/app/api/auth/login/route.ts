@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     NextResponse.redirect(new URL(path, request.url));
 
   // Brute-force himoyasi: 5 ta urinish / 15 daqiqa / IP
-  if (!checkRateLimit(`login:${getClientIp(request)}`, 5, 15 * 60 * 1000)) {
+  if (!(await checkRateLimit(`login:${getClientIp(request)}`, 5, 15 * 60 * 1000))) {
     return redirect(`/${locale}/login?error=RATE_LIMITED`);
   }
 

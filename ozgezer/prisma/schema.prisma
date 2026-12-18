@@ -202,3 +202,12 @@ model PlaceDraft {
   contributor       User               @relation(fields: [contributorId], references: [id], onDelete: Cascade)
   region            Region             @relation(fields: [regionId], references: [id], onDelete: Cascade)
 }
+
+// Serverless uchun umumiy rate-limit hisoblagichi (lib/rate-limit.ts)
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

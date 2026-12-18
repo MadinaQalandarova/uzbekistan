@@ -64,7 +64,7 @@ export async function POST(request: Request) {
      * Endi bir foydalanuvchi bir soatda 20 tagacha joyga izoh yozishi mumkin —
      * har bir joyga faqat bitta izoh (unique) bo'lgani uchun bu amalda cheklov emas.
      */
-    if (!checkRateLimit(`review:${session.userId}`, 20, 60 * 60 * 1000)) {
+    if (!(await checkRateLimit(`review:${session.userId}`, 20, 60 * 60 * 1000))) {
       return redirect(`/${locale}/places/${placeSlug}?error=RATE_LIMITED`);
     }
 

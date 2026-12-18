@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
-  if (!checkRateLimit(`admin:${getClientIp(request)}`, 5, 15 * 60 * 1000)) {
+  if (!(await checkRateLimit(`admin:${getClientIp(request)}`, 5, 15 * 60 * 1000))) {
     return NextResponse.redirect(new URL(`/${locale}/admin/login?error=1`, request.url));
   }
 

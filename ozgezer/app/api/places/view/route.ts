@@ -12,7 +12,7 @@ export async function POST(request: Request) {
 
     // IP + slug bo'yicha throttle: 1 view / 5 daqiqa / IP
     const key = `view:${getClientIp(request)}:${slug}`;
-    if (!checkRateLimit(key, 1, 5 * 60 * 1000)) {
+    if (!(await checkRateLimit(key, 1, 5 * 60 * 1000))) {
       return NextResponse.json({ ok: true }); // silent skip
     }
 

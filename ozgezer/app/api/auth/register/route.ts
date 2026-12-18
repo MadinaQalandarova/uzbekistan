@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const redirect = (path: string) =>
     NextResponse.redirect(new URL(path, request.url));
 
-  if (!checkRateLimit(`register:${getClientIp(request)}`, 3, 60 * 60 * 1000)) {
+  if (!(await checkRateLimit(`register:${getClientIp(request)}`, 3, 60 * 60 * 1000))) {
     return redirect(`/${locale}/register?error=RATE_LIMITED`);
   }
 

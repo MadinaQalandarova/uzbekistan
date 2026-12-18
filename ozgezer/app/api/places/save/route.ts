@@ -23,7 +23,7 @@ export async function POST(request: Request) {
 
   // Rate limit: 20 ta saqlash / soat / foydalanuvchi
   const saveKey = `save:${session.userId}`;
-  if (!checkRateLimit(saveKey, 20, 60 * 60 * 1000)) {
+  if (!(await checkRateLimit(saveKey, 20, 60 * 60 * 1000))) {
     back.searchParams.set("error", "RATE_LIMITED");
     return redirect(back);
   }
